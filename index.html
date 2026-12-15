@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>송장조회 · 배송추적</title>
+<meta name="description" content="송장번호만 입력하면 운송사를 자동으로 판별해 공식 배송조회 페이지로 연결합니다. CJ대한통운, 한진, 롯데, 우체국, 로젠, 경동, EMS, EMS 프리미엄, Aramex, YunExpress, DHL, FedEx, UPS 등 국내·해외 택배 통합 조회.">
+<meta name="claude:search" content="송장번호를 입력하거나 여러 건을 붙여넣으면 운송사를 자동 판별해 공식 배송조회 페이지로 연결하는 통합 택배조회 도구입니다. 국내 택배와 EMS, Aramex, YunExpress, DHL, FedEx, UPS 등 해외 특송을 지원하고, 판별이 안 되는 번호는 17TRACK 통합조회로 연결합니다. 흰 바탕에 초록 강조색의 검색창과 표 형태 화면입니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#07130d);--ink:light-dark(#0b0b10,#e9f3ee);--mute:light-dark(#5b6470,#9fb3a8);--line:light-dark(#e3e7ea,#1d3328);--mist:light-dark(#eafaf2,#0d241a);--g:#00a862;--card:light-dark(#fff,#0b1b13)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Space Grotesk","Noto Sans KR",sans-serif;line-height:1.05;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 20px}
+button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+pre,.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff}
+.top .wrap{padding-block:28px 24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:28px;align-items:start}
+.top h1{font-size:clamp(32px,5vw,48px)}
+.top p{margin:10px 0 0;opacity:.92;max-width:60ch}
+.in{background:#fff;color:#0b0b10;border-radius:14px;padding:14px;box-shadow:0 8px 30px #0003}
+.in label{font-weight:600;font-size:14px}
+.in textarea{width:100%;min-height:118px;margin-top:6px;border:1px solid #cfd6da;border-radius:10px;padding:10px;resize:vertical;background:#fff;color:#0b0b10}
+.in .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.p{background:#0b0b10;color:#fff;border-color:#0b0b10}
+.in .hint{font-size:13px;color:#5b6470}
+.quick{margin-top:18px;background:#ffffff1f;border-radius:12px;padding:12px 14px;min-height:64px}
+.quick b{font-family:"Space Grotesk",sans-serif;font-size:22px;letter-spacing:.5px;overflow-wrap:anywhere}
+.quick a{color:#fff;font-weight:600}
+.quick .alt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;font-size:14px}
+.quick .alt a{background:#ffffff26;padding:4px 10px;border-radius:8px;text-decoration:none}
+.one{display:flex;gap:8px;margin-top:18px}
+.one input{flex:1;min-height:52px;border:0;border-radius:12px;padding:0 16px;font-size:20px;font-family:"Space Grotesk","Noto Sans KR",sans-serif;background:#fff;color:#0b0b10}
+.one .btn{min-height:52px;padding:0 22px;font-size:17px}
+@media(max-width:820px){.top .wrap{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+ <div class="wrap">
+  <div>
+   <h1>송장조회 · 배송추적</h1>
+   <p>어떤 송장번호든 입력하면 운송사를 자동으로 판별해 공식 조회 페이지로 연결합니다. 국내 택배부터 EMS·해외 특송까지, 판별이 안 되는 번호는 17TRACK이 운송사를 찾아 줍니다.</p>
+   <form class="one" id="oneForm">
+    <input id="one" type="search" inputmode="text" autocomplete="off" placeholder="송장번호 입력" aria-label="송장번호">
+    <button class="btn p" type="submit">조회</button>
+   </form>
+   <div class="quick" id="quick" aria-live="polite">송장번호를 입력하면 조회 링크가 여기에 표시되고, 아래 목록에도 남습니다.</div>
+  </div>
+  <form class="in" id="addForm">
+   <label for="paste">여러 건 한꺼번에 — 한 줄에 한 건</label>
+   <textarea id="paste" placeholder="예) 엑셀에서 [업체명 · 운송사 · 송장번호] 열을 그대로 복사&#10;A사	Aramex	34512345671&#10;B사	EMS	EB123456789KR&#10;6091 2345 6789"></textarea>
+   <div class="row">
+    <select id="forceCarrier" aria-label="운송사 지정"><option value="">운송사 자동판별</option></select>
+    <button class="btn p" type="submit">목록에 추가</button>
+    <span class="hint" id="addMsg"></span>
+   </div>
+  </form>
+ </div>
+</header>
+
+<style>
+.bar{border-bottom:1px solid var(--line);background:var(--mist)}
+.chips{display:flex;gap:8px;flex-wrap:wrap;padding-block:14px}
+.chip{min-height:44px;display:flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.chip i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.chip em{font-style:normal;font-family:"Space Grotesk",sans-serif;font-size:18px}
+.chip[aria-pressed=true]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+</style>
+<nav class="bar" aria-label="운송사 필터"><div class="wrap chips" id="chips"></div></nav>
+
+<style>
+main{padding-block:18px 40px}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.tools input,.tools select{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--card)}
+.tools input{flex:1 1 220px}
+.bulk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--mist);font-size:14px}
+.bulk a{font-weight:600;color:var(--ink);padding:6px 10px;border-radius:8px;background:var(--card);border:1px solid var(--line);text-decoration:none}
+table{width:100%;border-collapse:collapse}
+th{font-size:13px;color:var(--mute);text-align:start;font-weight:600;padding:8px;border-bottom:2px solid var(--ink)}
+td{padding:8px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input[type=text],td select{width:100%;min-height:40px;border:1px solid transparent;border-radius:8px;padding:0 8px;background:transparent}
+td input[type=text]:hover,td select:hover{border-color:var(--line)}
+td input[type=checkbox],th input{width:20px;height:20px}
+.no{font-family:"Space Grotesk",sans-serif;font-size:17px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;font-weight:500}
+.no button{border:0;background:none;padding:2px 4px;font-size:13px;color:var(--mute);text-decoration:underline}
+.go{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border-radius:9px;background:var(--g);color:#fff;font-weight:600;text-decoration:none;white-space:nowrap}
+.cdot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-inline-end:6px}
+tr.s-done td{opacity:.55}
+tr.s-issue{background:light-dark(#fff1f0,#2a1210)}
+.alts{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:4px;font-size:13px}
+.alts a{color:var(--mute)}
+.del{border:0;background:none;color:var(--mute);min-height:40px;min-width:40px;font-size:18px}
+.empty{padding:40px 0;text-align:center;color:var(--mute)}
+.sample{font-size:13px;color:var(--mute);margin:6px 0 0}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#0b0b10;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.on{opacity:1}
+</style>
+<main class="wrap">
+ <div class="tools">
+  <input id="q" type="search" placeholder="송장번호 · 업체명 검색" aria-label="검색">
+  <select id="sf" aria-label="상태 필터"><option value="">상태 전체</option></select>
+  <button class="btn" id="copySel" type="button">선택 번호 복사</button>
+  <button class="btn" id="copyTsv" type="button">엑셀용 복사</button>
+  <button class="btn" id="delSel" type="button">선택 삭제</button>
+ </div>
+ <div class="bulk" id="bulk"></div>
+ <div class="scroll">
+ <table class="stack" id="tbl">
+  <thead><tr><th><input type="checkbox" id="all" aria-label="전체 선택"></th><th>업체 / 메모</th><th>운송사</th><th>송장번호</th><th>상태</th><th>조회</th><th></th></tr></thead>
+  <tbody id="tb"></tbody>
+ </table>
+ </div>
+ <p class="sample" id="sampleNote" hidden>처음 열었을 때 보이는 행은 예시 데이터입니다. 선택 삭제로 지우고 실제 송장을 붙여넣으세요.</p>
+</main>
+
+<style>
+.set{border-top:1px solid var(--line);background:var(--mist)}
+.set .wrap{padding-block:24px 40px}
+.set h2{font-size:26px;margin-bottom:10px}
+.set details{margin-top:14px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.set summary{font-weight:600;cursor:pointer;min-height:32px}
+.urls{display:grid;gap:10px;margin-top:10px}
+.urls label{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;font-size:14px;font-weight:600}
+.urls input{min-height:44px;border:1px solid var(--line);border-radius:8px;padding:0 10px;background:var(--bg);font-size:14px}
+@media(max-width:600px){.urls label{grid-template-columns:minmax(0,1fr)}}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:10px}
+.rules div{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;font-size:14px}
+.rules b{display:block;font-size:15px;margin-bottom:2px}
+</style>
+<section class="set">
+ <div class="wrap">
+  <h2>자동판별 기준</h2>
+  <div class="rules" id="rules"></div>
+  <details>
+   <summary>운송사별 조회 주소 설정</summary>
+   <p style="font-size:14px;color:var(--mute);margin:6px 0 0">주소의 <b>{n}</b> 자리에 송장번호가 들어갑니다. 운송사가 조회 주소를 바꾸거나, 용성처럼 전용 조회 페이지가 있으면 여기서 고치세요. 이 브라우저에 저장됩니다.</p>
+   <div class="urls" id="urls"></div>
+   <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="resetUrl" type="button">기본값으로 되돌리기</button></div>
+  </details>
+ </div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const DEF=[
+ {id:'cj',name:'CJ대한통운',c:'#1f5bd6',url:'https://trace.cjlogistics.com/next/tracking.html?wblNo={n}',al:['cj','cj대한통운','대한통운','씨제이'],rule:'숫자 10·12자리 (1순위 후보)'},
+ {id:'hanjin',name:'한진택배',c:'#0050a0',url:'https://www.hanjin.com/kor/CMS/DeliveryMgr/WaybillResult.do?mCode=MN038&schLang=KR&wblnumText2={n}',al:['한진','한진택배','hanjin'],rule:'숫자 10·12자리 (후보)'},
+ {id:'lotte',name:'롯데택배',c:'#da291c',url:'https://www.lotteglogis.com/home/reservation/tracking/linkView?InvNo={n}',al:['롯데','롯데택배','lotte','롯데글로벌'],rule:'숫자 12·13자리 (후보)'},
+ {id:'epost',name:'우체국택배',c:'#c8102e',url:'https://service.epost.go.kr/trace.RetrieveDomRigiTraceList.comm?sid1={n}',al:['우체국택배','우체국','등기','epost'],rule:'숫자 13자리 (1순위 후보)'},
+ {id:'logen',name:'로젠택배',c:'#2d7a3a',url:'https://www.ilogen.com/web/personal/trace/{n}',al:['로젠','로젠택배','logen'],rule:'숫자 11자리 (후보)'},
+ {id:'kd',name:'경동택배',c:'#e95513',url:'https://kdexp.com/service/delivery/etc/delivery.do?barcode={n}',al:['경동','경동택배','kd','kdexp'],rule:'운송사 지정으로 사용'},
+ {id:'aramex',name:'Aramex',c:'#e2231a',url:'https://www.aramex.com/us/en/track/results?mode=0&ShipmentNumber={n}',al:['aramex','아라멕스','아라맥스','아라믹스'],multi:10,rule:'숫자 11자리 (1순위 후보)'},
+ {id:'yun',name:'YunExpress',c:'#0096d6',url:'https://www.yuntrack.com/parcelTracking?id={n}',al:['yunexpress','yun','윈익스프레스','윤익스프레스'],multi:30,rule:'YT로 시작 + 숫자 16자리'},
+ {id:'ems',name:'EMS',c:'#ef7d00',url:'https://service.epost.go.kr/trace.RetrieveEmsRigiTraceList.comm?POST_CODE={n}&displayHeader=N',al:['ems','이엠에스','k-packet','kpacket'],rule:'영문2 + 숫자9 + KR (예: EB123456789KR)'},
+ {id:'emsp',name:'EMS 프리미엄·UPS',c:'#8a5a1c',url:'https://www.ups.com/track?loc=ko_KR&tracknum={n}',al:['emsp','ems premium','premium','프리미엄','ems프리미엄','ups'],rule:'1Z로 시작하는 18자리 (UPS 망)'},
+ {id:'dhl',name:'DHL',c:'#d40511',url:'https://www.dhl.com/kr-ko/home/tracking/tracking-express.html?submit=1&tracking-id={n}',al:['dhl'],rule:'숫자 10자리 (후보) · JD로 시작'},
+ {id:'fedex',name:'FedEx',c:'#4d148c',url:'https://www.fedex.com/fedextrack/?trknbr={n}',al:['fedex','페덱스'],rule:'숫자 12·15자리 (후보)'},
+ {id:'ys',name:'용성',c:'#0d8a5f',url:'https://t.17track.net/ko#nums={n}',al:['용성','yongsung'],rule:'운송사 열에 "용성" 입력 또는 직접 지정'},
+ {id:'etc',name:'17TRACK 자동',c:'#8a929a',url:'https://t.17track.net/ko#nums={n}',al:['17track'],rule:'그 외 모든 번호 — 17TRACK이 운송사를 찾아 조회'}
+];
+const ST=[['wait','미확인'],['move','배송중'],['custom','통관중'],['done','배송완료'],['issue','이슈']];
+const K='aci-track-v1',KU='aci-track-urls-v1';
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const load=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let urls=load(KU,{});
+const C=id=>DEF.find(x=>x.id===id)||DEF[DEF.length-1];
+const U=id=>urls[id]||C(id).url;
+const link=(id,n)=>U(id).replace('{n}',encodeURIComponent(n).replace(/%2C/g,','));
+let first=false;
+let rows=load(K,null);
+if(!rows){first=true;rows=[
+ {no:'34512345671',cr:'aramex',memo:'A사 · 사우디',st:'move'},
+ {no:'EB123456789KR',cr:'ems',memo:'B사 · UAE',st:'custom'},
+ {no:'YT2534512345678901',cr:'yun',memo:'C사 · 독일',st:'wait'},
+ {no:'609123456789',cr:'cj',memo:'국내 반품',st:'done'},
+ {no:'1Z9X4R560412345678',cr:'emsp',memo:'D사 · 미국',st:'issue'}
+].map((r,i)=>({...r,id:'s'+i,sel:false}))}
+let filt='',q='',sf='';
+
+function cands(n){
+ if(/^1Z[0-9A-Z]{16}$/.test(n))return['emsp'];
+ if(/^YT\d{16}$/.test(n))return['yun'];
+ if(/^[A-Z]{2}\d{9}KR$/.test(n))return['ems'];
+ if(/^JD\d{16,18}$/.test(n))return['dhl'];
+ if(/^\d+$/.test(n)){
+  const L={10:['cj','hanjin','dhl'],11:['aramex','logen'],12:['cj','hanjin','lotte','fedex'],13:['epost','lotte'],15:['fedex']}[n.length];
+  if(L)return L;
+ }
+ return['etc'];
+}
+const detect=n=>cands(n)[0];
+function alts(r){return[...new Set([...cands(r.no),'etc'])].filter(id=>id!==r.cr)}
+function aliasOf(t){
+ const s=t.toLowerCase().replace(/\s+/g,' ').trim();if(!s)return null;
+ for(const c of DEF)for(const a of c.al){if(s===a||s.replace(/\s/g,'')===a.replace(/\s/g,''))return c.id}
+ const ord=[...DEF].sort((a,b)=>(['emsp','ems'].includes(b.id))-(['emsp','ems'].includes(a.id)));
+ for(const c of ord)for(const a of c.al){if(a.length>2&&s.includes(a))return c.id}
+ return null;
+}
+function parse(text,force){
+ const out=[];
+ for(const line of text.split(/\r?\n/)){
+  if(!line.trim())continue;
+  let cells=line.split('\t');
+  if(cells.length===1){
+   const t=line.trim();
+   const joined=t.replace(/[\s-]/g,'');
+   cells=/^[0-9A-Za-z]{8,30}$/.test(joined)&&/\d{6}/.test(joined)?[t]:t.split(/\s{2,}|,|;|\s(?=\S*\d{6})/);
+  }
+  let no='',cr=null,memo=[];
+  for(const raw of cells){
+   const c=raw.trim();if(!c)continue;
+   const n=c.replace(/[\s-]/g,'').toUpperCase();
+   if(!no&&/^[0-9A-Z]{8,30}$/.test(n)&&(n.match(/\d/g)||[]).length>=8){no=n;continue}
+   const a=aliasOf(c);
+   if(a&&!cr){cr=a;continue}
+   memo.push(c);
+  }
+  if(!no)continue;
+  out.push({no,cr:force||cr||detect(no),memo:memo.join(' · ')});
+ }
+ return out;
+}
+function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),1800)}
+async function copy(txt,m){try{await navigator.clipboard.writeText(txt);toast(m)}catch(e){toast('복사가 막혔습니다. 직접 선택해 복사하세요.')}}
+const persist=()=>{save(K,rows.map(({sel,...r})=>r))};
+const visible=()=>rows.filter(r=>(!filt||r.cr===filt)&&(!sf||r.st===sf)&&(!q||(r.no+' '+r.memo).toLowerCase().includes(q)));
+
+function chips(){
+ const cnt=id=>rows.filter(r=>r.cr===id).length;
+ const list=[{id:'',name:'전체',c:'#0b0b10'},...DEF.filter(c=>cnt(c.id)||c.id===filt)];
+ $('#chips').innerHTML=list.map(c=>`<button class="chip" type="button" data-f="${c.id}" aria-pressed="${filt===c.id}"><i style="background:${c.c}"></i>${esc(c.name)} <em>${c.id?cnt(c.id):rows.length}</em></button>`).join('');
+}
+function bulk(){
+ const sel=rows.filter(r=>r.sel);
+ const b=$('#bulk');
+ if(!sel.length){b.innerHTML='<span>행을 체크하면 여러 건을 한 번에 조회하는 링크가 만들어집니다.</span>';return}
+ let h=`<span><b>${sel.length}건 선택</b> · 일괄조회:</span>`;
+ for(const c of DEF){
+  const ns=sel.filter(r=>r.cr===c.id).map(r=>r.no);
+  if(c.multi&&ns.length>1){for(let i=0;i<ns.length;i+=c.multi){const part=ns.slice(i,i+c.multi);h+=`<a href="${esc(link(c.id,part.join(',')))}" target="_blank" rel="noopener">${esc(c.name)} ${part.length}건</a>`}}
+ }
+ const all=sel.map(r=>r.no);
+ for(let i=0;i<all.length;i+=40){const p=all.slice(i,i+40);h+=`<a href="https://t.17track.net/ko#nums=${esc(p.join(','))}" target="_blank" rel="noopener">17TRACK 통합 ${p.length}건</a>`}
+ b.innerHTML=h;
+}
+function render(){
+ chips();
+ const v=visible();
+ const opts=id=>DEF.map(c=>`<option value="${c.id}"${c.id===id?' selected':''}>${esc(c.name)}</option>`).join('');
+ const sopt=s=>ST.map(([k,l])=>`<option value="${k}"${k===s?' selected':''}>${l}</option>`).join('');
+ $('#tb').innerHTML=v.length?v.map(r=>`<tr data-id="${esc(r.id)}" class="s-${esc(r.st)}">
+<td><input type="checkbox" data-a="sel" aria-label="선택"${r.sel?' checked':''}></td>
+<td><input type="text" data-a="memo" value="${esc(r.memo)}" placeholder="업체명 입력" aria-label="메모"></td>
+<td><span class="cdot" style="background:${C(r.cr).c}"></span><select data-a="cr" aria-label="운송사" style="width:calc(100% - 16px)">${opts(r.cr)}</select></td>
+<td class="no">${esc(r.no)} <button type="button" data-a="cp">복사</button></td>
+<td><select data-a="st" aria-label="상태">${sopt(r.st)}</select></td>
+<td><a class="go" href="${esc(link(r.cr,r.no))}" target="_blank" rel="noopener">조회 →</a><div class="alts">${alts(r).map(id=>`<a href="${esc(link(id,r.no))}" target="_blank" rel="noopener">${esc(C(id).name)}</a>`).join('')}</div></td>
+<td><button class="del" type="button" data-a="del" aria-label="삭제">×</button></td></tr>`).join(''):`<tr><td colspan="7" class="empty">${rows.length?'조건에 맞는 송장이 없습니다.':'위에 송장번호를 붙여넣어 시작하세요.'}</td></tr>`;
+ $('#all').checked=v.length>0&&v.every(r=>r.sel);
+ $('#sampleNote').hidden=!(first&&rows.some(r=>String(r.id).startsWith('s')));
+ bulk();
+}
+
+$('#forceCarrier').innerHTML+=DEF.filter(c=>c.id!=='etc').map(c=>`<option value="${c.id}">${esc(c.name)}로 지정</option>`).join('');
+$('#sf').innerHTML+=ST.map(([k,l])=>`<option value="${k}">${l}</option>`).join('');
+$('#rules').innerHTML=DEF.map(c=>`<div><b><span class="cdot" style="background:${c.c}"></span>${esc(c.name)}</b>${esc(c.rule)}</div>`).join('');
+function drawUrls(){$('#urls').innerHTML=DEF.map(c=>`<label>${esc(c.name)}<input type="text" data-u="${c.id}" value="${esc(U(c.id))}"></label>`).join('')}
+drawUrls();
+
+function showQuick(r){
+ $('#quick').innerHTML=`<span>${esc(C(r.cr).name)}${r.memo?' · '+esc(r.memo):''}</span><br><b>${esc(r.no)}</b> &nbsp;<a href="${esc(link(r.cr,r.no))}" target="_blank" rel="noopener">조회 페이지 열기 →</a><div class="alt">${alts(r).length?'<span>다른 운송사일 수도 있어요:</span>':''}${alts(r).map(id=>`<a href="${esc(link(id,r.no))}" target="_blank" rel="noopener">${esc(C(id).name)}</a>`).join('')}</div>`;
+}
+function addFrom(text,force){
+ const got=parse(text,force);
+ let add=0,dup=0,last=null;
+ for(const g of got){const ex=rows.find(r=>r.no===g.no);if(ex){dup++;if(g.memo&&!ex.memo)ex.memo=g.memo;last=ex;continue}const r={...g,id:Date.now().toString(36)+Math.random().toString(36).slice(2,6),st:'wait',at:Date.now(),sel:false};rows.unshift(r);last=r;add++}
+ if(last)showQuick(last);
+ persist();render();
+ return{got:got.length,add,dup};
+}
+$('#oneForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const v=$('#one').value;
+ const r=addFrom(v,'');
+ if(!r.got){$('#quick').textContent='송장번호를 찾지 못했습니다. 영문·숫자 8자리 이상인지 확인하세요.';return}
+ $('#one').value='';
+});
+$('#addForm').addEventListener('submit',e=>{
+ e.preventDefault();
+ const r=addFrom($('#paste').value,$('#forceCarrier').value);
+ $('#addMsg').textContent=r.got?`${r.add}건 추가${r.dup?` · 중복 ${r.dup}건 제외`:''}`:'송장번호를 찾지 못했습니다';
+ if(r.add)$('#paste').value='';
+});
+$('#chips').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(!b)return;filt=b.dataset.f;render()});
+$('#q').addEventListener('input',e=>{q=e.target.value.trim().toLowerCase();render()});
+$('#sf').addEventListener('change',e=>{sf=e.target.value;render()});
+$('#all').addEventListener('change',e=>{for(const r of visible())r.sel=e.target.checked;render()});
+const rowOf=el=>rows.find(r=>r.id===el.closest('tr')?.dataset.id);
+$('#tb').addEventListener('change',e=>{
+ const a=e.target.dataset.a,r=rowOf(e.target);if(!r)return;
+ if(a==='sel'){r.sel=e.target.checked;$('#all').checked=visible().every(x=>x.sel);bulk();return}
+ if(a==='memo')r.memo=e.target.value;
+ if(a==='cr')r.cr=e.target.value;
+ if(a==='st')r.st=e.target.value;
+ persist();render();
+});
+$('#tb').addEventListener('click',e=>{
+ const a=e.target.dataset.a,r=rowOf(e.target);if(!r)return;
+ if(a==='cp')copy(r.no,'송장번호를 복사했습니다');
+ if(a==='del'){rows=rows.filter(x=>x!==r);persist();render();toast('삭제했습니다')}
+});
+$('#copySel').addEventListener('click',()=>{const s=rows.filter(r=>r.sel);if(!s.length)return toast('먼저 행을 선택하세요');copy(s.map(r=>r.no).join('\n'),`${s.length}건 복사했습니다`)});
+$('#copyTsv').addEventListener('click',()=>{const s=rows.filter(r=>r.sel);const src=s.length?s:visible();const sl=Object.fromEntries(ST);copy(['업체/메모\t운송사\t송장번호\t상태\t조회주소',...src.map(r=>[r.memo,C(r.cr).name,r.no,sl[r.st],link(r.cr,r.no)].join('\t'))].join('\n'),`${src.length}건을 엑셀 형식으로 복사했습니다`)});
+$('#delSel').addEventListener('click',()=>{const n=rows.filter(r=>r.sel).length;if(!n)return toast('먼저 행을 선택하세요');rows=rows.filter(r=>!r.sel);persist();render();toast(`${n}건 삭제했습니다`)});
+$('#urls').addEventListener('change',e=>{const id=e.target.dataset.u;if(!id)return;const v=e.target.value.trim();if(v&&v!==C(id).url)urls[id]=v;else delete urls[id];save(KU,urls);render();toast('조회 주소를 저장했습니다')});
+$('#resetUrl').addEventListener('click',()=>{urls={};save(KU,urls);drawUrls();render();toast('기본 주소로 되돌렸습니다')});
+render();
+}
+</script>
+</body>
+</html>
