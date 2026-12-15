@@ -60,7 +60,7 @@ pre,.scroll{overflow-x:auto}
   </div>
   <form class="in" id="addForm">
    <label for="paste">여러 건 한꺼번에 — 한 줄에 한 건</label>
-   <textarea id="paste" placeholder="예) 엑셀에서 [업체명 · 운송사 · 송장번호] 열을 그대로 복사&#10;A사	Aramex	34512345671&#10;B사	EMS	EB123456789KR&#10;6091 2345 6789"></textarea>
+   <textarea id="paste" placeholder="예) 엑셀에서 [국가 · 운송사 · 송장번호] 열을 그대로 복사&#10;사우디	Aramex	34512345671&#10;UAE	EMS	EB123456789KR&#10;6091 2345 6789"></textarea>
    <div class="row">
     <select id="forceCarrier" aria-label="운송사 지정"><option value="">운송사 자동판별</option></select>
     <button class="btn p" type="submit">목록에 추가</button>
@@ -109,7 +109,7 @@ tr.s-issue{background:light-dark(#fff1f0,#2a1210)}
 </style>
 <main class="wrap">
  <div class="tools">
-  <input id="q" type="search" placeholder="송장번호 · 업체명 검색" aria-label="검색">
+  <input id="q" type="search" placeholder="송장번호 · 국가 검색" aria-label="검색">
   <select id="sf" aria-label="상태 필터"><option value="">상태 전체</option></select>
   <button class="btn" id="copySel" type="button">선택 번호 복사</button>
   <button class="btn" id="copyTsv" type="button">엑셀용 복사</button>
@@ -118,7 +118,7 @@ tr.s-issue{background:light-dark(#fff1f0,#2a1210)}
  <div class="bulk" id="bulk"></div>
  <div class="scroll">
  <table class="stack" id="tbl">
-  <thead><tr><th><input type="checkbox" id="all" aria-label="전체 선택"></th><th>업체 / 메모</th><th>운송사</th><th>송장번호</th><th>상태</th><th>조회</th><th></th></tr></thead>
+  <thead><tr><th><input type="checkbox" id="all" aria-label="전체 선택"></th><th>국가</th><th>운송사</th><th>송장번호</th><th>상태</th><th>조회</th><th></th></tr></thead>
   <tbody id="tb"></tbody>
  </table>
  </div>
@@ -152,6 +152,7 @@ tr.s-issue{background:light-dark(#fff1f0,#2a1210)}
  </div>
 </section>
 <div class="toast" id="toast" role="status"></div>
+<datalist id="ctry"><option value="사우디아라비아"><option value="UAE"><option value="쿠웨이트"><option value="카타르"><option value="바레인"><option value="오만"><option value="요르단"><option value="이라크"><option value="이집트"><option value="튀르키예"><option value="이스라엘"><option value="미국"><option value="캐나다"><option value="영국"><option value="독일"><option value="프랑스"><option value="이탈리아"><option value="스페인"><option value="네덜란드"><option value="폴란드"><option value="일본"><option value="중국"><option value="홍콩"><option value="대만"><option value="베트남"><option value="태국"><option value="싱가포르"><option value="말레이시아"><option value="인도네시아"><option value="필리핀"><option value="호주"><option value="대한민국"></datalist>
 
 <script>
 {
@@ -184,11 +185,11 @@ const link=(id,n)=>U(id).replace('{n}',encodeURIComponent(n).replace(/%2C/g,',')
 let first=false;
 let rows=load(K,null);
 if(!rows){first=true;rows=[
- {no:'34512345671',cr:'aramex',memo:'A사 · 사우디',st:'move'},
- {no:'EB123456789KR',cr:'ems',memo:'B사 · UAE',st:'custom'},
- {no:'YT2534512345678901',cr:'yun',memo:'C사 · 독일',st:'wait'},
- {no:'609123456789',cr:'cj',memo:'국내 반품',st:'done'},
- {no:'1Z9X4R560412345678',cr:'emsp',memo:'D사 · 미국',st:'issue'}
+ {no:'34512345671',cr:'aramex',memo:'사우디아라비아',st:'move'},
+ {no:'EB123456789KR',cr:'ems',memo:'UAE',st:'custom'},
+ {no:'YT2534512345678901',cr:'yun',memo:'독일',st:'wait'},
+ {no:'609123456789',cr:'cj',memo:'대한민국',st:'done'},
+ {no:'1Z9X4R560412345678',cr:'emsp',memo:'미국',st:'issue'}
 ].map((r,i)=>({...r,id:'s'+i,sel:false}))}
 let filt='',q='',sf='';
 
@@ -266,7 +267,7 @@ function render(){
  const sopt=s=>ST.map(([k,l])=>`<option value="${k}"${k===s?' selected':''}>${l}</option>`).join('');
  $('#tb').innerHTML=v.length?v.map(r=>`<tr data-id="${esc(r.id)}" class="s-${esc(r.st)}">
 <td><input type="checkbox" data-a="sel" aria-label="선택"${r.sel?' checked':''}></td>
-<td><input type="text" data-a="memo" value="${esc(r.memo)}" placeholder="업체명 입력" aria-label="메모"></td>
+<td><input type="text" data-a="memo" value="${esc(r.memo)}" list="ctry" placeholder="국가 입력" aria-label="국가"></td>
 <td><span class="cdot" style="background:${C(r.cr).c}"></span><select data-a="cr" aria-label="운송사" style="width:calc(100% - 16px)">${opts(r.cr)}</select></td>
 <td class="no">${esc(r.no)} <button type="button" data-a="cp">복사</button></td>
 <td><select data-a="st" aria-label="상태">${sopt(r.st)}</select></td>
@@ -326,7 +327,7 @@ $('#tb').addEventListener('click',e=>{
  if(a==='del'){rows=rows.filter(x=>x!==r);persist();render();toast('삭제했습니다')}
 });
 $('#copySel').addEventListener('click',()=>{const s=rows.filter(r=>r.sel);if(!s.length)return toast('먼저 행을 선택하세요');copy(s.map(r=>r.no).join('\n'),`${s.length}건 복사했습니다`)});
-$('#copyTsv').addEventListener('click',()=>{const s=rows.filter(r=>r.sel);const src=s.length?s:visible();const sl=Object.fromEntries(ST);copy(['업체/메모\t운송사\t송장번호\t상태\t조회주소',...src.map(r=>[r.memo,C(r.cr).name,r.no,sl[r.st],link(r.cr,r.no)].join('\t'))].join('\n'),`${src.length}건을 엑셀 형식으로 복사했습니다`)});
+$('#copyTsv').addEventListener('click',()=>{const s=rows.filter(r=>r.sel);const src=s.length?s:visible();const sl=Object.fromEntries(ST);copy(['국가\t운송사\t송장번호\t상태\t조회주소',...src.map(r=>[r.memo,C(r.cr).name,r.no,sl[r.st],link(r.cr,r.no)].join('\t'))].join('\n'),`${src.length}건을 엑셀 형식으로 복사했습니다`)});
 $('#delSel').addEventListener('click',()=>{const n=rows.filter(r=>r.sel).length;if(!n)return toast('먼저 행을 선택하세요');rows=rows.filter(r=>!r.sel);persist();render();toast(`${n}건 삭제했습니다`)});
 $('#urls').addEventListener('change',e=>{const id=e.target.dataset.u;if(!id)return;const v=e.target.value.trim();if(v&&v!==C(id).url)urls[id]=v;else delete urls[id];save(KU,urls);render();toast('조회 주소를 저장했습니다')});
 $('#resetUrl').addEventListener('click',()=>{urls={};save(KU,urls);drawUrls();render();toast('기본 주소로 되돌렸습니다')});
